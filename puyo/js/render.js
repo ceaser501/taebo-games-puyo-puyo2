@@ -28,8 +28,9 @@ const BAR = { x: 8, y: 10, w: 344, h: 56 };
 // extra: screen units left below the fields on a tall screen, where the characters stand.
 // pad: how far a field's border sticks out (the original frame 16, the glass panel 6).
 // items: item battle, where the characters move small under the other field and the strip
-// under the fields becomes the item window.
-function layout(tall, me, extra = 0, pad = 16, items = false) {
+// under the fields becomes the item window. shift: units the strip under the fields moves down
+// (online, where the row of buttons sits right under the fields instead of at the bottom).
+function layout(tall, me, extra = 0, pad = 16, items = false, shift = 0) {
   if (!tall) {
     return {
       screen: SCREEN,
@@ -57,6 +58,7 @@ function layout(tall, me, extra = 0, pad = 16, items = false) {
   L.menu = { x: BAR.x + 6, y: BAR.y + 8, size: 40 };
   L.emo = { x: BAR.x + BAR.w - 46, y: BAR.y + 8, size: 40 };
   const myBottom = top + FIELD_H * s + pad * s, colTop = L.fields[o].y + FIELD_H * so + pad * so;
+  L.stripTop = myBottom + 6; // where the buttons go when they sit under the fields
   if (items) {
     // Item battle: both characters small in the column under the other field (feet above
     // their names), and the item window across the strip under the fields.
@@ -64,12 +66,12 @@ function layout(tall, me, extra = 0, pad = 16, items = false) {
     const fh = Math.min(48, (myBottom - colTop - 40) / 1.15), fy = colTop + 6 + fh * 1.15;
     L.figure[me] = { x: 274, y: fy, h: fh, name: true, small: true };
     L.figure[o] = { x: 328, y: fy, h: fh, name: true, small: true };
-    L.items = { x: 8, y: myBottom + 6, w: 344, h: Math.max(56, TALL_H + extra - myBottom - 12) };
+    L.items = { x: 8, y: myBottom + 6 + shift, w: 344, h: Math.max(56, TALL_H + extra - myBottom - 12) };
     return L;
   }
   if (extra >= FIGURE_STRIP) {
     // Small figures, feet above the name and the stars (the last 36 units).
-    const fh = Math.min(extra - 42, 72), fy = TALL_H + extra - 38;
+    const fh = Math.min(extra - 42, 72), fy = TALL_H + extra - 38 + shift;
     L.figure[me] = { x: 100, y: fy, h: fh, name: true };
     L.figure[o] = { x: 260, y: fy, h: fh, name: true };
   }
@@ -195,7 +197,10 @@ export class Renderer {
       // Below the notch when the page runs full screen.
       const inset = safeTop();
       this.scale = Math.min(w / 360, (h - room - inset) / (TALL_H + FIGURE_STRIP));
-      this.layout = layout(true, this.me, Math.max(0, (h - room - inset) / this.scale - TALL_H), this.classic ? 16 : 6, this.itemMode);
+      // Online the row of buttons sits right under the fields and the characters (or the item
+      // window) take the bottom of the screen.
+      const shift = this.buttonsUp && room ? room / this.scale : 0;
+      this.layout = layout(true, this.me, Math.max(0, (h - room - inset) / this.scale - TALL_H), this.classic ? 16 : 6, this.itemMode, shift);
       this.ox = (w - 360 * this.scale) / 2;
       this.oy = inset;
     } else {
@@ -207,7 +212,8 @@ export class Renderer {
     }
     const place = (m) => m && { x: this.ox + m.x * this.scale, y: this.oy + m.y * this.scale, size: m.size * this.scale };
     const it = this.layout.items;
-    this.controls = { tall: this.tall, btn, menu: place(this.layout.menu), emo: place(this.layout.emo), items: it && { ...place(it), w: it.w * this.scale, h: it.h * this.scale } };
+    const rowTop = this.tall && this.buttonsUp && btn ? this.oy + this.layout.stripTop * this.scale : null;
+    this.controls = { tall: this.tall, btn, rowTop, menu: place(this.layout.menu), emo: place(this.layout.emo), items: it && { ...place(it), w: it.w * this.scale, h: it.h * this.scale } };
     this.onLayout?.(this.controls);
     this.dpr = dpr;
     this.px = this.scale * dpr; // device pixels per screen unit
