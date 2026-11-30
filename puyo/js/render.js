@@ -22,6 +22,9 @@ const FIELD_W = W * CELL, FIELD_H = (H - 1) * CELL;
 const FIGURE_STRIP = 90;
 // Height of the tall layout without that strip: status bar, then my field drawn 1.05x.
 const TALL_H = 516;
+// Height of the row of touch buttons, in button widths (the right cluster: ⟳ low, the drop high).
+const ROW = 1.55;
+
 // Status bar on a tall screen, a little clear of the top edge.
 const BAR = { x: 8, y: 10, w: 344, h: 56 };
 
@@ -189,11 +192,11 @@ export class Renderer {
     this.tall = h > w * 1.15;
     let btn = 0;
     if (this.tall) {
-      // Four buttons over the width: 24 side padding, 10 between ◀ and ▶, at least 40 between
-      // the groups, and a quarter button more between ⟳ and the hard drop so a quick turn
-      // never lands on the drop. They are a little taller than wide, for thumbs.
-      btn = this.touch ? Math.floor(Math.min((w - 24 - 10 - 40 - 10) / 4.25, 80)) : 0;
-      const room = btn ? Math.round(btn * 1.2) + 26 : 0;
+      // Four buttons over the width: 24 side padding, 10 between ◀ and ▶, at least 30 between
+      // the groups, and the right group a quarter button and 24 wider, with ⟳ low and the hard
+      // drop high (see the CSS), so a quick turn never lands on the drop.
+      btn = this.touch ? Math.floor(Math.min((w - 24 - 10 - 30 - 24) / 4.25, 80)) : 0;
+      const room = btn ? Math.round(btn * ROW) + 26 : 0;
       // Below the notch when the page runs full screen.
       const inset = safeTop();
       this.scale = Math.min(w / 360, (h - room - inset) / (TALL_H + FIGURE_STRIP));
@@ -216,7 +219,7 @@ export class Renderer {
     // it and the characters (the item window follows the row straight away, so no room there).
     let rowTop = null;
     if (this.tall && this.buttonsUp && btn) {
-      const L = this.layout, f = L.figure[this.me], rowEnd = L.stripTop + Math.round(btn * 1.2) / this.scale;
+      const L = this.layout, f = L.figure[this.me], rowEnd = L.stripTop + Math.round(btn * ROW) / this.scale;
       const gap = !this.itemMode && f ? f.y - f.h - 6 - rowEnd : 0;
       rowTop = this.oy + (L.stripTop + Math.max(0, gap / 2)) * this.scale;
     }

@@ -774,28 +774,49 @@ function placeControls({ btn, menu, emo, items, rowTop }) {
   closeEmo();
 }
 const myPad = () => pads[net ? lobby.me : 0];
-for (const button of document.querySelectorAll('#touch [data-act]')) {
-  const act = button.dataset.act;
-  let held = false;
-  const press = (e) => {
+// A touch in a cluster goes to the button under it, or else the nearest one (a press in a gap
+// is never lost; the drop only takes one right at its edge), and stays with that button until the finger lifts, wherever it slides.
+const fingers = new Map(); // pointerId -> button
+const buttonAt = (cluster, x, y) => {
+  let best = null, bestD = Infinity;
+  for (const b of cluster.querySelectorAll('[data-act]')) {
+    const r = b.getBoundingClientRect();
+    const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+    const d = dx * dx + dy * dy;
+    // A wrong drop can't be undone, a wrong turn can: a touch outside the buttons only goes to
+    // the drop when it is right at its edge.
+    if (b.dataset.act === 'hard' && d > 14 * 14) continue;
+    if (d < bestD) { best = b; bestD = d; }
+  }
+  return best;
+};
+const holding = (b) => [...fingers.values()].includes(b);
+for (const cluster of document.querySelectorAll('#touch .cluster')) {
+  cluster.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    try { button.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
-    if (held) return;
-    held = true;
-    button.classList.add('held');
-    myPad()?.press(act, true);
+    const b = buttonAt(cluster, e.clientX, e.clientY);
+    if (!b) return;
+    try { cluster.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
+    const already = holding(b);
+    fingers.set(e.pointerId, b);
+    if (already) return;
+    b.classList.add('held');
+    // A short buzz confirms the drop, so a wrong one is felt at once.
+    if (b.dataset.act === 'hard') buzz(12);
+    myPad()?.press(b.dataset.act, true);
+  });
+  const release = (e) => {
+    const b = fingers.get(e.pointerId);
+    if (!b) return;
+    fingers.delete(e.pointerId);
+    if (holding(b)) return;
+    b.classList.remove('held');
+    myPad()?.press(b.dataset.act, false);
   };
-  const release = () => {
-    if (!held) return;
-    held = false;
-    button.classList.remove('held');
-    myPad()?.press(act, false);
-  };
-  button.addEventListener('pointerdown', press);
-  button.addEventListener('pointerup', release);
-  button.addEventListener('pointercancel', release);
-  button.addEventListener('lostpointercapture', release);
-  button.addEventListener('contextmenu', (e) => e.preventDefault());
+  cluster.addEventListener('pointerup', release);
+  cluster.addEventListener('pointercancel', release);
+  cluster.addEventListener('lostpointercapture', release);
+  cluster.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 $('t-menu').onclick = () => togglePause();
 
