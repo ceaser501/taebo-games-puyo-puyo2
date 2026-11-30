@@ -212,7 +212,14 @@ export class Renderer {
     }
     const place = (m) => m && { x: this.ox + m.x * this.scale, y: this.oy + m.y * this.scale, size: m.size * this.scale };
     const it = this.layout.items;
-    const rowTop = this.tall && this.buttonsUp && btn ? this.oy + this.layout.stripTop * this.scale : null;
+    // Online the row starts under the fields, moved down to the middle of the room left between
+    // it and the characters (the item window follows the row straight away, so no room there).
+    let rowTop = null;
+    if (this.tall && this.buttonsUp && btn) {
+      const L = this.layout, f = L.figure[this.me], rowEnd = L.stripTop + Math.round(btn * 1.2) / this.scale;
+      const gap = !this.itemMode && f ? f.y - f.h - 6 - rowEnd : 0;
+      rowTop = this.oy + (L.stripTop + Math.max(0, gap / 2)) * this.scale;
+    }
     this.controls = { tall: this.tall, btn, rowTop, menu: place(this.layout.menu), emo: place(this.layout.emo), items: it && { ...place(it), w: it.w * this.scale, h: it.h * this.scale } };
     this.onLayout?.(this.controls);
     this.dpr = dpr;
