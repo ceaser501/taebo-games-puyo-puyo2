@@ -32,7 +32,7 @@ const BAR = { x: 8, y: 10, w: 344, h: 56 };
 // pad: how far a field's border sticks out (the original frame 16, the glass panel 6).
 // items: item battle, where the characters move small under the other field and the strip
 // under the fields becomes the item window. shift: units the strip under the fields moves down
-// (online, where the row of buttons sits right under the fields instead of at the bottom).
+// (games but practice, where the row of buttons sits right under the fields instead of at the bottom).
 function layout(tall, me, extra = 0, pad = 16, items = false, shift = 0) {
   if (!tall) {
     return {
@@ -200,7 +200,7 @@ export class Renderer {
       // Below the notch when the page runs full screen.
       const inset = safeTop();
       this.scale = Math.min(w / 360, (h - room - inset) / (TALL_H + FIGURE_STRIP));
-      // Online the row of buttons sits right under the fields and the characters (or the item
+      // In games (not practice) the row of buttons sits right under the fields and the characters (or the item
       // window) take the bottom of the screen.
       const shift = this.buttonsUp && room ? room / this.scale : 0;
       this.layout = layout(true, this.me, Math.max(0, (h - room - inset) / this.scale - TALL_H), this.classic ? 16 : 6, this.itemMode, shift);
@@ -215,7 +215,7 @@ export class Renderer {
     }
     const place = (m) => m && { x: this.ox + m.x * this.scale, y: this.oy + m.y * this.scale, size: m.size * this.scale };
     const it = this.layout.items;
-    // Online the row starts under the fields, moved down to the middle of the room left between
+    // In games the row starts under the fields, moved down to the middle of the room left between
     // it and the characters (the item window follows the row straight away, so no room there).
     let rowTop = null;
     if (this.tall && this.buttonsUp && btn) {

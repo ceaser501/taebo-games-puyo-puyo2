@@ -307,7 +307,7 @@ async function start(setup = pickSetup(), online = null) {
   renderer.skin = $('skin').value;
   renderer.me = online?.me ?? 0;
   renderer.itemMode = setup.rule === 'item' && !setup.practice;
-  renderer.buttonsUp = !!online;
+  renderer.buttonsUp = !setup.practice; // the row under the fields, the characters at the bottom (practice: row at the bottom)
   store.set('puyo-skin', renderer.skin);
   const frame = setup.frame ?? stageFrame();
   await renderer.prepare({ frame, chars: setup.players.map((p) => p.char) });
@@ -754,7 +754,7 @@ function setTouch(on) {
 
 // The renderer picks the button size from the room it leaves for the row of buttons.
 function placeControls({ btn, menu, emo, items, rowTop }) {
-  // Online, upright: the row of buttons right under the fields, the characters below it.
+  // Upright (not practice): the row of buttons right under the fields, the characters below it.
   Object.assign($('touch').style, rowTop != null ? { top: `${rowTop}px`, bottom: 'auto', paddingBottom: '0' } : { top: '', bottom: '', paddingBottom: '' });
   if (items) {
     Object.assign($('items').style, { left: `${items.x}px`, top: `${items.y}px`, width: `${items.w}px`, height: `${items.h}px` });
