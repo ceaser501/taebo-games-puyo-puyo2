@@ -40,7 +40,7 @@ if (behind || dirty) {
 }
 console.log(`게임 코드 ${out('git rev-parse --short HEAD')} (최신)`);
 
-console.log('\n▶ 변환');
+console.log('\n▶ 변환 (그림 200여 장·소리를 바꾸느라 화면 변화 없이 30초~1분쯤 걸려요)');
 run(`node puyo/tools/convert-assets.mjs "${assets}"`);
 console.log('\n▶ 빌드');
 // A fresh clone (or one whose packages changed) needs its build tools first.
