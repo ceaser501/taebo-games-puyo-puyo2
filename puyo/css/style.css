@@ -612,34 +612,9 @@ body.touch .keys {
   pointer-events: none;
 }
 
-/* The right thumb: ⟳ big and round, low on the left where the thumb rests (it is pressed the
-   most); the hard drop smaller, gold and squared, up on the right. Apart both ways, so a turn
-   never lands on the drop nor the other way round, and reaching the drop is a clear roll of
-   the thumb up and out. */
-#touch .cluster.right {
-  position: relative;
-  display: block;
-  box-sizing: content-box;
-  width: calc(var(--btn) * 2.25 + 24px);
-  height: calc(var(--btn) * 1.55);
-}
-
-#touch .cluster.right button.turn {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  width: calc(var(--btn) * 1.15);
-  height: calc(var(--btn) * 1.15);
-  border-radius: 50%;
-}
-
-#touch .cluster.right button.hard {
-  position: absolute;
-  right: 8px;
-  top: 8px;
-  width: calc(var(--btn) * 0.95);
-  height: calc(var(--btn) * 1.05);
-  border-radius: 16px;
+/* ⟳ sits well apart from the hard drop so a quick turn never lands on it. */
+#touch .cluster:last-of-type {
+  gap: calc(10px + var(--btn) * 0.25);
 }
 
 #touch .cluster button {
